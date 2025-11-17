@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flutter App Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            margin: 20px auto;
+            background: #000;
+            border-radius: 25px;
+            border: 3px solid #333;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: #000;
+        }
+
+        .screen.active {
+            opacity: 1;
+        }
+
+        .status-bar {
+            height: 44px;
+            background: #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .time { color: #fff; }
+        .battery { color: #fff; }
+
+        /* Video Post Screen */
+        .video-post {
+            height: calc(100% - 44px);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-thumbnail {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #333;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .play-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .video-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 60px 20px 20px;
+        }
+
+        .video-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .video-description {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn.liked {
+            color: #ff4757;
+        }
+
+        /* Story Upload Screen */
+        .story-upload {
+            height: calc(100% - 44px);
+            background: #111;
+            padding: 20px;
+        }
+
+        .upload-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .upload-header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .upload-header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            background: #222;
+            border: 2px dashed #555;
+            border-radius: 15px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #4ecdc4;
+            background: #333;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #555;
+        }
+
+        .upload-text {
+            color: #888;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .media-preview {
+            width: 100%;
+            height: 200px;
+            background: #333;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+        }
+
+        .story-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #444;
+        }
+
+        .control-btn.active {
+            background: #4ecdc4;
+        }
+
+        .publish-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .publish-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Profile Screen */
+        .profile {
+            height: calc(100% - 44px);
+            background: #111;
+            overflow-y: auto;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #fff;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #333;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .profile-bio {
+            opacity: 0.9;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .profile-content {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+
+        .post-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 30px;
+        }
+
+        .post-item {
+            aspect-ratio: 1;
+            background: linear-gradient(45deg, #333, #555);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .post-item:hover {
+            transform: scale(1.05);
+        }
+
+        /* Payment Screen */
+        .payment {
+            height: calc(100% - 44px);
+            background: #111;
+            padding: 20px;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .payment-header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .payment-header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .project-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .project-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .project-description {
+            opacity: 0.9;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .price-tag {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .payment-methods {
+            margin-bottom: 30px;
+        }
+
+        .method-item {
+            background: #222;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .method-item:hover {
+            background: #333;
+        }
+
+        .method-item.selected {
+            background: #4ecdc4;
+        }
+
+        .method-icon {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .method-info {
+            flex: 1;
+        }
+
+        .method-name {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .method-details {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 375px;
+            height: 80px;
+            background: #222;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: color 0.3s;
+            color: #888;
+        }
+
+        .nav-item.active {
+            color: #4ecdc4;
+        }
+
+        .nav-item:hover {
+            color: #4ecdc4;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- Video Post Screen -->
+        <div class="screen active" id="video-screen">
+            <div class="status-bar">
+                <div class="time">9:41</div>
+                <div class="battery">100%</div>
+            </div>
+            <div class="video-post">
+                <div class="video-thumbnail">
+                    <div class="play-icon" onclick="playVideo()">▶</div>
+                    <div class="video-info">
+                        <div class="video-title">Amazing Sunset Timelapse</div>
+                        <div class="video-description">Beautiful sunset captured over the mountains. Watch nature's magic unfold in just 30 seconds!</div>
+                        <div class="video-actions">
+                            <button class="action-btn" onclick="toggleLike(this)">
+                                <span class="action-icon">♡</span>
+                                <span class="action-text">1.2k</span>
+                            </button>
+                            <button class="action-btn" onclick="openComments()">
+                                <span class="action-icon">💬</span>
+                                <span class="action-text">156</span>
+                            </button>
+                            <button class="action-btn" onclick="shareVideo()">
+                                <span class="action-icon">↗</span>
+                                <span class="action-text">Share</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Upload Screen -->
+        <div class="screen" id="story-screen">
+            <div class="status-bar">
+                <div class="time">9:41</div>
+                <div class="battery">100%</div>
+            </div>
+            <div class="story-upload">
+                <div class="upload-header">
+                    <h1>Create Story</h1>
+                    <p>Share a moment with your followers</p>
+                </div>
+                
+                <div class="upload-area" onclick="selectMedia()">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">
+                        Tap to select photo or video<br>
+                        <small>Max 15 seconds for video</small>
+                    </div>
+                </div>
+
+                <div class="media-preview" id="media-preview" style="display: none;">
+                    <span>Preview will appear here</span>
+                </div>
+
+                <div class="story-controls">
+                    <button class="control-btn active" onclick="setStoryType('photo')">Photo</button>
+                    <button class="control-btn" onclick="setStoryType('video')">Video</button>
+                </div>
+
+                <button class="publish-btn" onclick="publishStory()">Publish Story</button>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div class="screen" id="profile-screen">
+            <div class="status-bar">
+                <div class="time">9:41</div>
+                <div class="battery">100%</div>
+            </div>
+            <div class="profile">
+                <div class="profile-header">
+                    <div class="profile-pic">👤</div>
+                    <div class="profile-name">Chirag Patel</div>
+                    <div class="profile-bio">Creative content creator | Photographer<br>Capturing life's beautiful moments ✨</div>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <div class="stat-number">12.5k</div>
+                            <div class="stat-label">Followers</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">1.2k</div>
+                            <div class="stat-label">Following</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">89</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-content">
+                    <div class="section-title">Recent Posts</div>
+                    <div class="post-grid">
+                        <div class="post-item" onclick="openPost(1)">📷</div>
+                        <div class="post-item" onclick="openPost(2)">🎥</div>
+                        <div class="post-item" onclick="openPost(3)">📷</div>
+                        <div class="post-item" onclick="openPost(4)">🎥</div>
+                        <div class="post-item" onclick="openPost(5)">📷</div>
+                        <div class="post-item" onclick="openPost(6)">🎥</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Screen -->
+        <div class="screen" id="payment-screen">
+            <div class="status-bar">
+                <div class="time">9:41</div>
+                <div class="battery">100%</div>
+            </div>
+            <div class="payment">
+                <div class="payment-header">
+                    <h1>Unlock Premium Project</h1>
+                    <p>Get access to exclusive content</p>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-title">Photography Masterclass</div>
+                    <div class="project-description">
+                        Complete guide to professional photography with 50+ video tutorials, 
+                        editing presets, and exclusive behind-the-scenes content.
+                    </div>
+                    <div class="price-tag">₹499</div>
+                </div>
+
+                <div class="payment-methods">
+                    <div class="section-title">Payment Method</div>
+                    <div class="method-item selected" onclick="selectPaymentMethod(this)">
+                        <div class="method-icon">💳</div>
+                        <div class="method-info">
+                            <div class="method-name">Credit/Debit Card</div>
+                            <div class="method-details">Visa, Mastercard, RuPay</div>
+                        </div>
+                    </div>
+                    <div class="method-item" onclick="selectPaymentMethod(this)">
+                        <div class="method-icon">📱</div>
+                        <div class="method-info">
+                            <div class="method-name">UPI</div>
+                            <div class="method-details">PhonePe, Google Pay, Paytm</div>
+                        </div>
+                    </div>
+                    <div class="method-item" onclick="selectPaymentMethod(this)">
+                        <div class="method-icon">🏦</div>
+                        <div class="method-info">
+                            <div class="method-name">Net Banking</div>
+                            <div class="method-details">All major banks supported</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="pay-btn" onclick="processPayment()">Pay ₹499</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('video-screen', this)">
+            <div class="nav-icon">🎥</div>
+            <div class="nav-label">Videos</div>
+        </div>
+        <div class="nav-item" onclick="showScreen('story-screen', this)">
+            <div class="nav-icon">➕</div>
+            <div class="nav-label">Story</div>
+        </div>
+        <div class="nav-item" onclick="showScreen('profile-screen', this)">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">Profile</div>
+        </div>
+        <div class="nav-item" onclick="showScreen('payment-screen', this)">
+            <div class="nav-icon">💳</div>
+            <div class="nav-label">Premium</div>
+        </div>
+    </div>
+
+    <script>
+        // Screen Navigation
+        function showScreen(screenId, navItem) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            navItem.classList.add('active');
+        }
+
+        // Video Post Functions
+        function playVideo() {
+            alert('Video would start playing here in the actual Flutter app!');
+        }
+
+        function toggleLike(button) {
+            button.classList.toggle('liked');
+            const icon = button.querySelector('.action-icon');
+            const text = button.querySelector('.action-text');
+            
+            if (button.classList.contains('liked')) {
+                icon.textContent = '♥';
+                text.textContent = '1.3k';
+            } else {
+                icon.textContent = '♡';
+                text.textContent = '1.2k';
+            }
+        }
+
+        function openComments() {
+            alert('Comments section would open here!');
+        }
+
+        function shareVideo() {
+            alert('Share options would appear here!');
+        }
+
+        // Story Upload Functions
+        function selectMedia() {
+            const preview = document.getElementById('media-preview');
+            preview.style.display = 'flex';
+            preview.innerHTML = '<span>📷 Photo Selected</span>';
+            alert('Media picker would open here in the actual Flutter app!');
+        }
+
+        function setStoryType(type) {
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function publishStory() {
+            alert('Story would be published to your followers!');
+        }
+
+        // Profile Functions
+        function openPost(postId) {
+            alert(`Post ${postId} would open in full view!`);
+        }
+
+        // Payment Functions
+        function selectPaymentMethod(method) {
+            document.querySelectorAll('.method-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            method.classList.add('selected');
+        }
+
+        function processPayment() {
+            alert('Payment gateway would process the transaction here!');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Flutter App Demo Loaded');
+        });
+    </script>
+</body>
+</html>
